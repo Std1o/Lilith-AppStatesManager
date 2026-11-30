@@ -21,7 +21,17 @@ class MissingProtectDetector : Detector(), SourceCodeScanner {
         }
 
     private fun checkCall(call: UCallExpression, context: JavaContext) {
-        var cur: PsiElement = call.sourcePsi ?: return
+        val psi = call.sourcePsi as? KtCallExpression ?: return
+
+        val consumedByCallback = psi.lambdaArguments.isNotEmpty() ||
+                psi.valueArguments.any { arg ->
+                    val name = arg.getArgumentName()?.asName?.asString()
+                    name != null && name != "call" &&
+                            arg.getArgumentExpression() is KtLambdaExpression
+                }
+        if (consumedByCallback) return
+
+        var cur: PsiElement = psi
         var body: KtBlockExpression? = null
 
         // Поднимаемся по PSI до блока, попутно проверяя «потребление» результата

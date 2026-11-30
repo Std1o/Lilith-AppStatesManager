@@ -219,4 +219,23 @@ class MissingProtectDetectorTest {
             .run()
         result.expectClean()
     }
+
+    @Test
+    fun `no error when result is consumed by trailing lambda`() {
+        runCustom(
+            classBody = """
+            fun test() {
+                launch {
+                    executeOperation(
+                        call = { null },
+                        type = Any::class
+                    ) {
+                        consume(it)
+                    }
+                }
+            }
+        """,
+            expectedErrorCount = 0
+        )
+    }
 }
