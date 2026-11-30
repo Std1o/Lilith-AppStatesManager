@@ -111,9 +111,9 @@ class MissingProtectDetector : Detector(), SourceCodeScanner {
 
         context.report(
             ISSUE, call, context.getLocation(call),
-            "When `${call.methodName}()` is called in launch and its result is not needed, " +
-                    "you must call `.protect()`, otherwise a WrongGenericsAutoCastException " +
-                    "will be thrown at runtime."
+            "When `${call.methodName}()` is called in `launch` and its result is not needed, " +
+                    "you must call `.protect()`, because otherwise, the Kotlin compiler will " +
+                    "convert the return type of the lambda function to `Unit`."
         )
     }
 
