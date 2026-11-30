@@ -312,8 +312,12 @@ StatesViewModel содержит StateFlow для транслирования �
 Также StatesViewModel имеет методы для вызова LoadableData запросов с автоматической установкой Loading статуса.
 
 > [!IMPORTANT]
-> Если вы используете Dagger 2/Hilt, создайте это в вашем пакете с ViewModel и убедитесь, что не забыли ипортировать сгенерированную StatesViewModel.
+> Если вы используете Hilt, создайте это в вашем пакете с ViewModel и убедитесь, что не забыли ипортировать сгенерированную StatesViewModel.
 > ```Kotlin
+> /**
+> * Dagger2 doesn't see generated StatesViewModel,
+> * therefore it cannot check that it is a ViewModel subclass and throws an error
+>  */
 > @Suppress("unused")
 > class StatesViewModel : ViewModel()
 > ```
