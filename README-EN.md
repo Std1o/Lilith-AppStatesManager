@@ -112,10 +112,9 @@ Then add the dependencies
 ```Gradle
 dependencies {
 
-    // God Of App States
-    implementation 'com.github.Std1o:GodOfAppStates:0.3.5'
+    implementation 'com.github.Std1o:Lilith-AppStatesManager:0.6.3'
     // it must be before Dagger2/Hilt ksp
-    ksp 'com.github.Std1o:GodOfAppStates:0.3.5'
+    ksp 'com.github.Std1o:Lilith-AppStatesManager:0.6.3'
 
     // Requirements
     implementation 'com.squareup.retrofit2:retrofit:2.9.0'
