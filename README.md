@@ -446,7 +446,7 @@ viewModelScope.launch {
 > ```Kotlin
 > executeOperation({ createTestUseCase(testCreationReq) }, Test::class).protect()
 > ```
-> Это необходимо, потому что в противном случае компилятор Kotlin преобразует тип возвращаемого значения лямбда-функции в `Unit`.
+> Это необходимо, потому что в противном случае компилятор Kotlin преобразует тип возвращаемого значения лямбда-функции в `Unit`. Подробнее - [wiki](https://github.com/Std1o/Lilith-AppStatesManager/wiki/.protect()-extension)
 
 ### Реакция UI на состояние
 Сбор ваших состояний будет выглядеть примерно так:
