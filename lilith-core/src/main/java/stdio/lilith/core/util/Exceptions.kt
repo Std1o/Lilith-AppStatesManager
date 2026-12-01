@@ -27,7 +27,9 @@ import kotlin.reflect.KType
 class WrongGenericsAutoCastException : RuntimeException(
     "\n1.) If passed method returns Flow, make sure that you are calling .collect{}\n" +
             "2.) You can create val with result of this method, if you need to. It will help\n" +
-            "3.) Else call protect() extension on your calling"
+            "3.) You can write some code after the call\n" +
+            "4.) You can use trailing callback in executeOperation()\n" +
+            "5.) Else call protect() extension on your calling"
 )
 
 class NoOperationStateFoundException(kType: KType?) : RuntimeException(
