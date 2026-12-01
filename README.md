@@ -216,10 +216,8 @@ val resultReviewFlow = _resultReviewEvent.asSharedFlow()
 ```
 
 #### Single и not single ошибки
-`OperationState.ErrorSingle` - ошибка помещается в `events` и показывается один раз
-`OperationState.Error` - ошибка помещается в `lastOperationState` и не теряется при смене конфигурации
-По умолчанию при вызове `executeOperation` в `BaseRemoteDataSource` в случае ошибки возвращается `OperationState.ErrorSingle`.
-Если нужно возвращать `OperationState.Error`, достаточно при вызове `executeOperation` в `BaseRemoteDataSource` указать `isSingleError = false`.
+По умолчанию при вызове execute-методов в ViewModel в случае ошибки OperationState.Error помещается в `events`, то есть показывается один раз и не показывается заново после смены конфигурации.
+Если нужно сохранять состояние ошибки при смене конфигурации, достаточно при вызове execute-метода указать параметр `isSingleError = false`, тогда OperationState.Error поместится в `lastOperationState`.
 
 ### Включение кодогенерации
 Если есть хотя бы одно состояние, помеченное аннотацией @OperationState, и хотя бы одно состояние, помеченное аннотацией @LoadableData, можно приступить к генерации классов библиотеки.
