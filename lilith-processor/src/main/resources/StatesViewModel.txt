@@ -72,7 +72,7 @@ open class StatesViewModel : ViewModel() {
             )
         }
         val stateFlow = MutableStateFlow(LoadableData.Loading() as State)
-        viewModelScope.launch {// for asynchrony
+        viewModelScope.launch { // for asynchrony
             val requestResult: State = call()
             stateFlow.emit(requestResult)
         }
@@ -95,7 +95,7 @@ open class StatesViewModel : ViewModel() {
             )
         }
         val stateFlow = MutableStateFlow(LoadableData.Loading() as State)
-        viewModelScope.launch {// for asynchrony
+        viewModelScope.launch { // for asynchrony
             call().collect {
                 stateFlow.emit(it)
             }
@@ -132,6 +132,7 @@ open class StatesViewModel : ViewModel() {
         call: suspend () -> FlowOrState,
         type: KClass<T>,
         operationType: OperationType = OperationType.DefaultOperation,
+        isSingleError: Boolean = true,
         onEmpty204: () -> Unit = {},
         onSuccess: (T) -> Unit = {},
     ): FlowOrState {
@@ -141,6 +142,7 @@ open class StatesViewModel : ViewModel() {
                 call as suspend () -> Flow<*>,
                 kType,
                 operationType,
+                isSingleError,
                 onEmpty204,
                 onSuccess
             ) as FlowOrState
@@ -149,6 +151,7 @@ open class StatesViewModel : ViewModel() {
                 call,
                 kType,
                 operationType,
+                isSingleError,
                 onEmpty204,
                 onSuccess
             )
@@ -159,6 +162,7 @@ open class StatesViewModel : ViewModel() {
         call: suspend () -> State,
         kType: KType?,
         operationType: OperationType = OperationType.DefaultOperation,
+        isSingleError: Boolean = true,
         onEmpty204: () -> Unit = {},
         onSuccess: (T) -> Unit = {},
     ): State {
@@ -177,12 +181,15 @@ open class StatesViewModel : ViewModel() {
             // Call launching
             requestResult = call()
             val operationState = buildOperationState<State, T>(requestResult, onEmpty204, onSuccess)
-            _lastOperationState.value = operationState
-            requestResult?.let {
-                if (it is OperationState.ErrorSingle) {
+            if (operationState is OperationState.Error) {
+                if (isSingleError) {
                     _events.value = operationState
                     _events.value = OperationState.NoState
+                } else {
+                    _lastOperationState.value = operationState
                 }
+            } else {
+                _lastOperationState.value = operationState
             }
             requestResult
         }
@@ -206,6 +213,7 @@ open class StatesViewModel : ViewModel() {
         call: suspend () -> Flow<State>,
         kType: KType?,
         operationType: OperationType = OperationType.DefaultOperation,
+        isSingleError: Boolean = true,
         onEmpty204: () -> Unit = {},
         onSuccess: (T) -> Unit = {},
     ): StateFlow<State> {
@@ -230,10 +238,15 @@ open class StatesViewModel : ViewModel() {
                 val operationState = ToOperationStateMapper<State, Any>().map(requestResult)
                 if (operationState is OperationState.Success) onSuccess.invoke(operationState.data as T)
                 if (operationState is OperationState.Empty204) onEmpty204.invoke()
-                _lastOperationState.value = operationState
-                if (operationState is OperationState.ErrorSingle) {
+                if (operationState is OperationState.Error) {
+                if (isSingleError) {
                     _events.value = operationState
                     _events.value = OperationState.NoState
+                } else {
+                    _lastOperationState.value = operationState
+                }
+                } else {
+                    _lastOperationState.value = operationState
                 }
                 pollFromQueueForFlow(requestResult)
                 showLoadingForFlowIfNeed()
@@ -257,6 +270,7 @@ open class StatesViewModel : ViewModel() {
     protected suspend fun <FlowOrState> executeEmptyOperation(
         call: suspend () -> FlowOrState,
         operationType: OperationType = OperationType.DefaultOperation,
+        isSingleError: Boolean = true,
         onEmpty204: () -> Unit = {},
     ): FlowOrState {
         val kType = call.reflect()?.returnType
@@ -265,10 +279,11 @@ open class StatesViewModel : ViewModel() {
                 call as suspend () -> Flow<*>,
                 kType,
                 operationType,
+                isSingleError,
                 onEmpty204
             ) as FlowOrState
         } else {
-            stateExecuteEmptyOperation(call, kType, operationType, onEmpty204)
+            stateExecuteEmptyOperation(call, kType, operationType, isSingleError, onEmpty204)
         }
     }
 
@@ -276,12 +291,14 @@ open class StatesViewModel : ViewModel() {
         call: suspend () -> State,
         kType: KType?,
         operationType: OperationType = OperationType.DefaultOperation,
+        isSingleError: Boolean = true,
         onEmpty204: () -> Unit = {},
     ): State {
         return stateExecuteEmptyOrWithDataIgnoringOperation(
             call = call,
             kType = kType,
             operationType = operationType,
+            isSingleError,
             onSuccess = {},
             onEmpty204 = { onEmpty204() })
     }
@@ -290,12 +307,14 @@ open class StatesViewModel : ViewModel() {
         call: suspend () -> Flow<State>,
         kType: KType?,
         operationType: OperationType = OperationType.DefaultOperation,
+        isSingleError: Boolean = true,
         onEmpty204: () -> Unit = {},
     ): Flow<State> {
         return flowExecuteEmptyOrWithDataIgnoringOperation(
             call = call,
             kType = kType,
             operationType = operationType,
+            isSingleError,
             onSuccess = {},
             onEmpty204 = { onEmpty204() })
     }
@@ -315,6 +334,7 @@ open class StatesViewModel : ViewModel() {
     protected suspend fun <FlowOrState> executeOperationAndIgnoreData(
         call: suspend () -> FlowOrState,
         operationType: OperationType = OperationType.DefaultOperation,
+        isSingleError: Boolean = true
         onSuccess: () -> Unit = {}
     ): FlowOrState {
         val kType = call.reflect()?.returnType
@@ -323,10 +343,11 @@ open class StatesViewModel : ViewModel() {
                 call as suspend () -> Flow<*>,
                 kType,
                 operationType,
+                isSingleError,
                 onSuccess
             ) as FlowOrState
         } else {
-            stateExecuteOperationAndIgnoreData(call, kType, operationType, onSuccess)
+            stateExecuteOperationAndIgnoreData(call, kType, operationType, isSingleError, onSuccess)
         }
     }
 
@@ -334,12 +355,14 @@ open class StatesViewModel : ViewModel() {
         call: suspend () -> State,
         kType: KType?,
         operationType: OperationType = OperationType.DefaultOperation,
+        isSingleError: Boolean = true,
         onSuccess: () -> Unit = {},
     ): State {
         return stateExecuteEmptyOrWithDataIgnoringOperation(
             call = call,
             kType = kType,
             operationType = operationType,
+            isSingleError,
             onSuccess = { onSuccess() },
             onEmpty204 = {})
     }
@@ -348,12 +371,14 @@ open class StatesViewModel : ViewModel() {
         call: suspend () -> Flow<State>,
         kType: KType?,
         operationType: OperationType = OperationType.DefaultOperation,
+        isSingleError: Boolean = true,
         onSuccess: () -> Unit = {},
     ): Flow<State> {
         return flowExecuteEmptyOrWithDataIgnoringOperation(
             call = call,
             kType = kType,
             operationType = operationType,
+            isSingleError,
             onSuccess = { onSuccess() },
             onEmpty204 = {})
     }
@@ -388,6 +413,7 @@ open class StatesViewModel : ViewModel() {
         call: suspend () -> State,
         kType: KType?,
         operationType: OperationType = OperationType.DefaultOperation,
+        isSingleError: Boolean = true,
         onEmpty204: () -> Unit,
         onSuccess: () -> Unit,
     ): State {
@@ -407,13 +433,16 @@ open class StatesViewModel : ViewModel() {
             requestResult = call()
             val operationState = buildOperationStateNoData<State>(requestResult, onEmpty204, onSuccess)
             // Working with OperationState
-            _lastOperationState.value = operationState
-            requestResult?.let {
-                if (it is OperationState.ErrorSingle) {
+            if (operationState is OperationState.Error) {
+                if (isSingleError) {
                     _events.value = operationState
                     _events.value = OperationState.NoState
+                } else {
+                    _lastOperationState.value = operationState
                 }
-            }
+                } else {
+                    _lastOperationState.value = operationState
+                }
             requestResult
         }
         return getAwaitedResult(request)
@@ -440,6 +469,7 @@ open class StatesViewModel : ViewModel() {
         call: suspend () -> Flow<State>,
         kType: KType?,
         operationType: OperationType = OperationType.DefaultOperation,
+        isSingleError: Boolean = true,
         onEmpty204: () -> Unit = {},
         onSuccess: () -> Unit = {},
     ): StateFlow<State> {
@@ -464,10 +494,15 @@ open class StatesViewModel : ViewModel() {
                 val operationState = ToOperationStateMapper<State, Any>().map(requestResult)
                 if (operationState is OperationState.Success) onSuccess.invoke()
                 if (operationState is OperationState.Empty204) onEmpty204.invoke()
-                _lastOperationState.value = operationState
-                if (operationState is OperationState.ErrorSingle) {
+                if (operationState is OperationState.Error) {
+                if (isSingleError) {
                     _events.value = operationState
                     _events.value = OperationState.NoState
+                } else {
+                    _lastOperationState.value = operationState
+                }
+                } else {
+                    _lastOperationState.value = operationState
                 }
                 pollFromQueueForFlow(requestResult)
                 showLoadingForFlowIfNeed()

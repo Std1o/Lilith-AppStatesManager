@@ -71,12 +71,6 @@ internal class OperationStateKClassVisitor(
     |        val code: Int = -1,
     |        val operationType: OperationType = OperationType.DefaultOperation
     |    ) : OperationState<Nothing>
-    |    
-         data class ErrorSingle(
-             val exception: String,
-             val code: Int = -1,
-             val operationType: OperationType = OperationType.DefaultOperation
-         ) : OperationState<Nothing>
     |
     |    data class Loading(val operationType: OperationType = OperationType.DefaultOperation) :
     |        OperationState<Nothing>

@@ -52,7 +52,6 @@ internal class BaseRemoteDataSourceKClassVisitor(
     |     */
     |    protected suspend fun <T> executeOperation(
     |        operationType: OperationType = OperationType.DefaultOperation,
-    |        isSingleError: Boolean = true,
     |        call: suspend () -> Response<T>
     |    ): OperationState<T> {
     |        try {
@@ -65,9 +64,9 @@ internal class BaseRemoteDataSourceKClassVisitor(
     |                return OperationState.Empty204(response.code(), operationType)
     |            }
     |            val errorMessage = Utils.encodeErrorCode(response.errorBody())
-    |            return operationError(errorMessage, response.code(), isSingleError)
+    |            return operationError(errorMessage, response.code())
     |        } catch (e: Exception) {
-    |            return operationError(e.message ?: " ", -1, isSingleError)
+    |            return operationError(e.message ?: " ", -1)
     |        }
     |    }
     |
@@ -94,9 +93,8 @@ internal class BaseRemoteDataSourceKClassVisitor(
     |        }
     |    }
     |
-    |    private fun <T> operationError(errorMessage: String, code: Int, isSingleError: Boolean): OperationState<T> =
-    |        if (isSingleError) OperationState.ErrorSingle(errorMessage, code)
-    |        else OperationState.Error(errorMessage, code)
+    |    private fun <T> operationError(errorMessage: String, code: Int): OperationState<T> =
+    |        OperationState.Error(errorMessage, code)
     |
     |    private fun <T> loadError(errorMessage: String, code: Int): LoadableData<T> =
     |        LoadableData.Error(errorMessage, code)
