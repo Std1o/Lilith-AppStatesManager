@@ -40,7 +40,9 @@
 
 Библиотека не будет конфликтовать с вашей архитектурой, если она +- сделана по clean. Можно написать новый экран с библиотекой, а старые не трогать.
 
-Библиотека поддерживает single ивенты из коробки
+Библиотека содержит SingleEventFlow для отправки сайд-эффектов
+
+Более подробно о работе с состояниями можно посмотреть в [wiki](https://github.com/Std1o/Lilith-AppStatesManager/wiki/Simple-OperationState-explanation) — там разобран пример набора состояний для экрана логина.
 
 Библиотека успешно используется на одно из [средних pet проектах](https://github.com/Std1o/StudentTestingSystem)
 
@@ -150,6 +152,8 @@ sealed interface YourFunctionalityState<out R> {
 
 > [!IMPORTANT]  
 > Вы можете создать иерархию ваших состояний, но имейте в виду, что она должна быть обратной. [Почему?](https://github.com/Std1o/GodOfAppStates/wiki/Reverse-hierarchy)
+>
+> Также можете ещё раз посмотреть объяснение состояний, там затрагивается тема обратной иерархии - [wiki](https://github.com/Std1o/Lilith-AppStatesManager/wiki/Simple-OperationState-explanation).
 > 
 > Вам нужно пометить аннотацией только семантически базовый класс в вашей иерархии.
 > 
