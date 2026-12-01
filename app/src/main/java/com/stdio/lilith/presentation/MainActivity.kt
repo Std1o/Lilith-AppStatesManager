@@ -33,15 +33,9 @@ class MainActivity : AppCompatActivity() {
 
         lifecycleScope.launch {
             lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel.screenEvents.collect { uiState ->
+                viewModel.events.collect { uiState ->
                     when (uiState) {
                         is OperationState.Error -> Toast.makeText(
-                            this@MainActivity,
-                            uiState.exception,
-                            Toast.LENGTH_SHORT
-                        ).show()
-
-                        is OperationState.ErrorSingle -> Toast.makeText(
                             this@MainActivity,
                             "TADA!",
                             Toast.LENGTH_SHORT

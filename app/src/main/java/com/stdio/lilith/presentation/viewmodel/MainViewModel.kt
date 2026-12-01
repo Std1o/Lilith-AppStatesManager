@@ -53,7 +53,8 @@ class MainViewModel @Inject constructor() : StatesViewModel() {
     private fun makeErrorRequest() {
         viewModelScope.launch {
             executeOperation(
-                { fakeRequestError() }, String.Companion::class.java::class
+                call = { fakeRequestError() }, String.Companion::class.java::class,
+                isSingleError = false
             ).protect()
         }
     }
@@ -61,7 +62,7 @@ class MainViewModel @Inject constructor() : StatesViewModel() {
     private fun makeSingleErrorRequest() {
         viewModelScope.launch {
             val result = executeOperation(
-                { fakeRequestSingleError() }, String.Companion::class.java::class
+                call = { fakeRequestSingleError() }, String.Companion::class.java::class,
             )
             _screenEvents.emit(result)
         }
@@ -84,6 +85,6 @@ class MainViewModel @Inject constructor() : StatesViewModel() {
 
     private suspend fun fakeRequestSingleError(): MainScreenEventsChild<String> {
         delay(7000)
-        return OperationState.ErrorSingle("Something went wrong")
+        return OperationState.Error("Something went wrong")
     }
 }
