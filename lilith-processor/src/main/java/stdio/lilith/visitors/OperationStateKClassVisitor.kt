@@ -40,8 +40,6 @@ internal class OperationStateKClassVisitor(
 
     |import stdio.lilith.annotations.FunctionalityState
     |import stdio.lilith.core.domain.OperationType
-    |import stdio.lilith.annotations.SingleEvent
-    |import stdio.lilith.annotations.NoSingleEvent
     |
     |/**
     | * OperationState contains the result of operation and is not intended for long-term storage of the screen state.
@@ -74,14 +72,12 @@ internal class OperationStateKClassVisitor(
     |        val operationType: OperationType = OperationType.DefaultOperation
     |    ) : OperationState<Nothing>
     |    
-    |    @SingleEvent
          data class ErrorSingle(
              val exception: String,
              val code: Int = -1,
              val operationType: OperationType = OperationType.DefaultOperation
          ) : OperationState<Nothing>
     |
-    |    @NoSingleEvent
     |    data class Loading(val operationType: OperationType = OperationType.DefaultOperation) :
     |        OperationState<Nothing>
     |}
