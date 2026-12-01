@@ -334,7 +334,7 @@ open class StatesViewModel : ViewModel() {
     protected suspend fun <FlowOrState> executeOperationAndIgnoreData(
         call: suspend () -> FlowOrState,
         operationType: OperationType = OperationType.DefaultOperation,
-        isSingleError: Boolean = true
+        isSingleError: Boolean = true,
         onSuccess: () -> Unit = {}
     ): FlowOrState {
         val kType = call.reflect()?.returnType
