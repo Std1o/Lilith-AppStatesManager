@@ -22,7 +22,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import stdio.lilith.annotations.FunctionalityState
 import stdio.lilith.annotations.StillLoading
-import lilith.domain.SingleEventFlow
+import stdio.lilith.core.util.SingleEventFlow
 import lilith.data.mapper.ToOperationStateMapper
 import kotlinx.coroutines.flow.asStateFlow
 import stdio.lilith.core.util.StateResetIsForbiddenException

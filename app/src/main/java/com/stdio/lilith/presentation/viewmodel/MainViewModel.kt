@@ -5,11 +5,11 @@ import com.stdio.lilith.domain.operationState.MainScreenEventsChild
 import com.stdio.lilith.domain.operationState.OperationState
 import com.stdio.lilith.domain.operationState.protect
 import dagger.hilt.android.lifecycle.HiltViewModel
-import lilith.domain.SingleEventFlow
 import lilith.presentation.viewmodel.StatesViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.launch
+import stdio.lilith.core.util.SingleEventFlow
 import javax.inject.Inject
 
 @HiltViewModel
