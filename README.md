@@ -197,32 +197,7 @@ data class SomeContentState(
 )
 ```
 
-### Создание single ивентов
-#### Event markers
-Вы можете использовать это на уровне sealed интерфейса, и тогда все дочерние элементы будут single.
-```Kotlin
-@SingleEvents
-sealed interface MainScreenEventsChild<out R> {
-    data class ShowSuccessToast(val text: String) : MainScreenEventsChild<String>
-}
-```
-
-Также вы можете использовать single на уровне дочернего элемента в не single sealed интерфейсе.
-```Kotlin
-@SingleEvent
-    data class ErrorSingle(
-        val exception: String,
-        val code: Int = -1,
-        val operationType: OperationType = OperationType.DefaultOperation
-    ) : OperationState<Nothing>
-```
-
-Если sealed interface является single, но вам нужно не single состояние, вы можете использовать аннотацию @NoSingleEvent.
-```Kotlin
-@NoSingleEvent
-    data class Loading(val operationType: OperationType = OperationType.DefaultOperation) :
-        OperationState<Nothing>
-```
+### Single ивенты
 
 #### SingleEventFlow
 Класс для flow single ивентов. 
@@ -239,6 +214,12 @@ val screenEvents = _screenEvents.asSharedFlow()
 private val _resultReviewEvent = SingleEventFlow<TestResult>()
 val resultReviewFlow = _resultReviewEvent.asSharedFlow()
 ```
+
+#### Single и not single ошибки
+`OperationState.ErrorSingle` - ошибка помещается в `events` и показывается один раз
+`OperationState.Error` - ошибка помещается в `lastOperationState` и не теряется при смене конфигурации
+По умолчанию при вызове `executeOperation` в `BaseRemoteDataSource` в случае ошибки возвращается `OperationState.ErrorSingle`.
+Если нужно возвращать `OperationState.Error`, достаточно при вызове `executeOperation` в `BaseRemoteDataSource` указать `isSingleError = false`.
 
 ### Включение кодогенерации
 Если есть хотя бы одно состояние, помеченное аннотацией @OperationState, и хотя бы одно состояние, помеченное аннотацией @LoadableData, можно приступить к генерации классов библиотеки.
