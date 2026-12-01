@@ -185,6 +185,7 @@ open class StatesViewModel : ViewModel() {
                 if (isSingleError) {
                     _events.value = operationState
                     _events.value = OperationState.NoState
+                    _lastOperationState.value = OperationState.NoState
                 } else {
                     _lastOperationState.value = operationState
                 }
@@ -242,6 +243,7 @@ open class StatesViewModel : ViewModel() {
                 if (isSingleError) {
                     _events.value = operationState
                     _events.value = OperationState.NoState
+                    _lastOperationState.value = OperationState.NoState
                 } else {
                     _lastOperationState.value = operationState
                 }
@@ -437,6 +439,7 @@ open class StatesViewModel : ViewModel() {
                 if (isSingleError) {
                     _events.value = operationState
                     _events.value = OperationState.NoState
+                    _lastOperationState.value = OperationState.NoState
                 } else {
                     _lastOperationState.value = operationState
                 }
@@ -498,6 +501,7 @@ open class StatesViewModel : ViewModel() {
                 if (isSingleError) {
                     _events.value = operationState
                     _events.value = OperationState.NoState
+                    _lastOperationState.value = OperationState.NoState
                 } else {
                     _lastOperationState.value = operationState
                 }
