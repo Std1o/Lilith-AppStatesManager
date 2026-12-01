@@ -440,13 +440,13 @@ viewModelScope.launch {
 ```
 
 #### Важная информация
-Если вы не используете ни val/var, ни collect для execute-методов, вам необходимо вызвать protect().
-
-Пример:
-```Kotlin
-executeOperation({ createTestUseCase(testCreationReq) }, Test::class).protect()
-```
-Это необходимо, поскольку в противном случае компилятор kotlin генерирует неверный возвращаемый тип лямбды в методе invokeSuspend().
+> [!IMPORTANT]
+> Если вы не используете val/var, `collect`, какой-либо код после вызова или trailing callback в `executeOperation()` для execute-методов, вам нужно вызвать `protect()`.
+> Пример:
+> ```Kotlin
+> executeOperation({ createTestUseCase(testCreationReq) }, Test::class).protect()
+> ```
+> Это необходимо, потому что в противном случае компилятор Kotlin преобразует тип возвращаемого значения лямбда-функции в `Unit`. Подробнее - [wiki](https://github.com/Std1o/Lilith-AppStatesManager/wiki/.protect()-extension)
 
 ### Реакция UI на состояние
 Сбор ваших состояний будет выглядеть примерно так:
