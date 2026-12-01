@@ -216,7 +216,8 @@ val resultReviewFlow = _resultReviewEvent.asSharedFlow()
 ```
 
 #### Single и not single ошибки
-По умолчанию при вызове execute-методов в ViewModel в случае ошибки OperationState.Error помещается в `events`, то есть показывается один раз и не показывается заново после смены конфигурации.
+По умолчанию при вызове execute-методов в ViewModel, в случае ошибки, OperationState.Error помещается в `events`, то есть показывается один раз и не показывается заново после смены конфигурации.
+
 Если нужно сохранять состояние ошибки при смене конфигурации, достаточно при вызове execute-метода указать параметр `isSingleError = false`, тогда OperationState.Error поместится в `lastOperationState`.
 
 ### Включение кодогенерации
@@ -458,7 +459,7 @@ fun <T> UIReactionOnLastOperationState(
     }
     with(event) {
         when (this) {
-            is OperationState.ErrorSingle -> {
+            is OperationState.Error -> {
                 LaunchedEffect(event) { // the key define when the block is relaunched
                     onError?.invoke(exception, code, operationType)
                         ?: snackbarHostState.showSnackbar(exception)
