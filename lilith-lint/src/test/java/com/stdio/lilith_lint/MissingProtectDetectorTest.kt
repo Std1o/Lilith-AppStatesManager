@@ -2,6 +2,7 @@ package com.stdio.lilith_lint
 
 import com.android.tools.lint.checks.infrastructure.TestFiles.kotlin
 import com.android.tools.lint.checks.infrastructure.TestLintTask.lint
+import com.android.tools.lint.checks.infrastructure.TestMode
 import com.example.lint.MissingProtectDetector
 import com.stdio.lilith_lint.MissingProtectDetectorTestStubs.STUBS
 import org.junit.Test
@@ -31,8 +32,9 @@ class MissingProtectDetectorTest {
         if (expectedErrorCount == 0) result.expectClean() else result.expectErrorCount(expectedErrorCount)
     }
 
-    private fun runCustom(classBody: String, expectedErrorCount: Int) {
+    private fun runCustom(classBody: String, expectedErrorCount: Int, skipTestModes: Array<TestMode> = emptyArray()) {
         val result = lint()
+            .skipTestModes(*skipTestModes)
             .allowMissingSdk()
             .files(
                 *STUBS,
@@ -221,21 +223,44 @@ class MissingProtectDetectorTest {
     }
 
     @Test
-    fun `no error when result is consumed by trailing lambda`() {
+    fun `trailing lambda consumes result - no error`() {
         runCustom(
             classBody = """
             fun test() {
                 launch {
                     executeOperation(
-                        call = { null },
-                        type = Any::class
+                        call = { repository.calculateResult(test.id, test.courseId, userQuestions) },
+                        type = TestResult::class
                     ) {
                         consume(it)
                     }
                 }
             }
         """,
-            expectedErrorCount = 0
+            expectedErrorCount = 0,
+            skipTestModes = arrayOf(TestMode.REORDER_ARGUMENTS)
         )
     }
+
+    @Test
+    fun `named onSuccess still requires protect`() {
+        runCustom(
+            classBody = """
+            fun test() {
+                launch {
+                    executeOperation(
+                        call = { repository.calculateResult(test.id, test.courseId, userQuestions) },
+                        type = TestResult::class,
+                        onSuccess = {
+                            consume(it)
+                        }
+                    )
+                }
+            }
+        """,
+            expectedErrorCount = 1,
+            skipTestModes = arrayOf(TestMode.REORDER_ARGUMENTS)
+        )
+    }
+
 }

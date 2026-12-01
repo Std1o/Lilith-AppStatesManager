@@ -23,13 +23,7 @@ class MissingProtectDetector : Detector(), SourceCodeScanner {
     private fun checkCall(call: UCallExpression, context: JavaContext) {
         val psi = call.sourcePsi as? KtCallExpression ?: return
 
-        val consumedByCallback = psi.lambdaArguments.isNotEmpty() ||
-                psi.valueArguments.any { arg ->
-                    val name = arg.getArgumentName()?.asName?.asString()
-                    name != null && name != "call" &&
-                            arg.getArgumentExpression() is KtLambdaExpression
-                }
-        if (consumedByCallback) return
+        if (call.methodName?.let { it in TRAILING_CALLBACK_SAVES } == true && psi.lambdaArguments.isNotEmpty()) return
 
         var cur: PsiElement = psi
         var body: KtBlockExpression? = null
@@ -158,5 +152,7 @@ class MissingProtectDetector : Detector(), SourceCodeScanner {
             severity = Severity.ERROR,
             implementation = IMPLEMENTATION
         )
+
+        private const val TRAILING_CALLBACK_SAVES = "executeOperation"
     }
 }
