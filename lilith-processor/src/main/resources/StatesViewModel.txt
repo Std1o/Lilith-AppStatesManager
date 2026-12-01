@@ -21,13 +21,10 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import stdio.lilith.annotations.FunctionalityState
-import stdio.lilith.annotations.SingleEvent
 import stdio.lilith.annotations.StillLoading
 import lilith.domain.SingleEventFlow
 import lilith.data.mapper.ToOperationStateMapper
 import kotlinx.coroutines.flow.asStateFlow
-import stdio.lilith.annotations.SingleEvents
-import stdio.lilith.annotations.NoSingleEvent
 import stdio.lilith.core.util.StateResetIsForbiddenException
 import java.util.LinkedList
 import kotlin.reflect.KClass
@@ -170,7 +167,6 @@ open class StatesViewModel : ViewModel() {
             throw NoOperationStateFoundException(kType)
         }
 
-        val isSingle = isSealedInterfaceSingle(kType) && !isNotSingleClassInSingleInterface(kType)
         _events.value = OperationState.Loading(operationType)
         _lastOperationState.value = OperationState.Loading(operationType)
         if (_lastOperationState.value is OperationState.Loading) {
@@ -183,7 +179,7 @@ open class StatesViewModel : ViewModel() {
             val operationState = buildOperationState<State, T>(requestResult, onEmpty204, onSuccess)
             _lastOperationState.value = operationState
             requestResult?.let {
-                if (it::class.hasAnnotation<SingleEvent>() == true || isSingle) {
+                if (it is OperationState.ErrorSingle) {
                     _events.value = operationState
                     _events.value = OperationState.NoState
                 }
@@ -217,7 +213,6 @@ open class StatesViewModel : ViewModel() {
         if (isFlowOfOperationState(kType) == false) {
             throw NoFlowOfOperationStateFoundException(kType)
         }
-        val isSingle = isSealedInterfaceSingle(kType) && !isNotSingleClassInSingleInterface(kType)
         _events.value = OperationState.Loading(operationType)
         _lastOperationState.value = OperationState.Loading(operationType)
         val mutableStateFlow = call().stateIn(
@@ -236,7 +231,7 @@ open class StatesViewModel : ViewModel() {
                 if (operationState is OperationState.Success) onSuccess.invoke(operationState.data as T)
                 if (operationState is OperationState.Empty204) onEmpty204.invoke()
                 _lastOperationState.value = operationState
-                if (operationState::class.hasAnnotation<SingleEvent>() == true || isSingle) {
+                if (operationState is OperationState.ErrorSingle) {
                     _events.value = operationState
                     _events.value = OperationState.NoState
                 }
@@ -401,7 +396,6 @@ open class StatesViewModel : ViewModel() {
             throw NoOperationStateFoundException(kType)
         }
 
-        val isSingle = isSealedInterfaceSingle(kType) && !isNotSingleClassInSingleInterface(kType)
         _events.value = OperationState.Loading(operationType)
         _lastOperationState.value = OperationState.Loading(operationType)
         if (_lastOperationState.value is OperationState.Loading) {
@@ -415,7 +409,7 @@ open class StatesViewModel : ViewModel() {
             // Working with OperationState
             _lastOperationState.value = operationState
             requestResult?.let {
-                if (it::class.hasAnnotation<SingleEvent>() == true || isSingle) {
+                if (it is OperationState.ErrorSingle) {
                     _events.value = operationState
                     _events.value = OperationState.NoState
                 }
@@ -424,17 +418,6 @@ open class StatesViewModel : ViewModel() {
         }
         return getAwaitedResult(request)
     }
-
-    private fun isSealedInterfaceSingle(kType: KType?): Boolean {
-        var firstParent = kType?.jvmErasure?.superclasses
-        firstParent = firstParent?.filter {
-            it.hasAnnotation<SingleEvents>() == true
-        }
-        return firstParent?.isNotEmpty() ?: false
-    }
-
-    private fun isNotSingleClassInSingleInterface(kType: KType?) =
-        kType?.jvmErasure?.hasAnnotation<NoSingleEvent>() == true
 
     private suspend fun <State> buildOperationStateNoData(
         requestResult: State, onEmpty204: () -> Unit = {},
@@ -464,7 +447,6 @@ open class StatesViewModel : ViewModel() {
         if (isFlowOfOperationState(kType) == false) {
             throw NoFlowOfOperationStateFoundException(kType)
         }
-        val isSingle = isSealedInterfaceSingle(kType) && !isNotSingleClassInSingleInterface(kType)
         _events.value = OperationState.Loading(operationType)
         _lastOperationState.value = OperationState.Loading(operationType)
         val mutableStateFlow = call().stateIn(
@@ -483,7 +465,7 @@ open class StatesViewModel : ViewModel() {
                 if (operationState is OperationState.Success) onSuccess.invoke()
                 if (operationState is OperationState.Empty204) onEmpty204.invoke()
                 _lastOperationState.value = operationState
-                if (operationState::class.hasAnnotation<SingleEvent>() == true || isSingle) {
+                if (operationState is OperationState.ErrorSingle) {
                     _events.value = operationState
                     _events.value = OperationState.NoState
                 }
@@ -505,7 +487,7 @@ open class StatesViewModel : ViewModel() {
     private fun showLoadingForFlowIfNeed() {
         if (requestsQueue.isNotEmpty()) {
             // TODO мб складывать в requestsQueue как раз таки operationType,
-            //  но с другой стороны не у всех он указан
+            // но с другой стороны не у всех он указан
             _lastOperationState.value = OperationState.Loading()
         }
     }
